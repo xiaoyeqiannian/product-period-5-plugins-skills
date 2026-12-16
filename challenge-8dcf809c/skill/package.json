@@ -1,0 +1,28 @@
+{
+  "name": "scix-lit-screen-merge",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "玻尔科学空间插件：合并两位研究者独立文献筛选结果，只列出意见分歧条目并记录最终决议（systematic-review 协作插件）",
+  "keywords": [
+    "scix",
+    "dsh",
+    "skill",
+    "literature-screening",
+    "systematic-review",
+    "research-collaboration",
+    "plugin"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0 <0.3.0",
+    "node": ">=18"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "skills"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

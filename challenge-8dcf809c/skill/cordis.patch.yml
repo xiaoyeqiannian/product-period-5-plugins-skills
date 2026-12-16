@@ -1,0 +1,17 @@
+# 随包技能（Bundled Skill）：向科学空间注入 lit-screen-merge 技能
+#
+# 该组合包只做一件事：把包内 skills/lit-screen-merge/SKILL.md 作为全局技能注册，
+# 安装后用户在本地任务输入框键入 `/` 即可看到并调用「lit-screen-merge」。
+#
+# 说明（依据《SciX 创造模式 DSH 协议兼容现状》）：
+# - 顶层 insert 目标之一即为 `@deepseek-ai/dsh-skill-filesystem`。
+# - 宿主强制 `includeDefaultRoots: false`（不让项目/用户根的技能干扰随包技能）。
+# - `bundledSkillDir` 用包内相对路径指向含 `<name>/SKILL.md` 的目录。
+- insert:
+    - id: lit-screen-merge-skill
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: scix-lit-screen-merge
+        includeDefaultRoots: false
+        bundledSkillDir: 'skills'
+        watch: false

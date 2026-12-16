@@ -1,0 +1,14 @@
+paper_id	decision	reason
+1	include	封控期绿地暴露与心理健康，符合 PICO
+2	include	公园到访变化的自然实验，方法稳健
+3	exclude	乡村绿地，非目标人群
+4	maybe	NDVI 关联出行，但因果方向存疑，倾向纳入后再议
+5	exclude	无数据的观点文，排除
+6	exclude	横断面且结局定义混乱，与综述需回答的问题不对应
+7	include	社区花园干预，结局为使用行为，可纳入
+8	exclude	摘要级证据不足，排除
+9	include	呼吸健康队列，样本代表城市人群
+10	exclude	与 2 号重复，保留 2 号
+11	include	可达性公平性，补充公平性证据
+12	include	系统综述，可作框架与检索校验
+14	exclude	单纯的绿色基础设施工程报告，无使用/健康结局
