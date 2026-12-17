@@ -22,6 +22,10 @@ BOTH reviewers voted "maybe" is only *provisionally* decided (title/abstract sta
 a later decision recorded in resolutions.tsv (the full-text verdict) wins, so an
 agreed-maybe paper can settle to include/exclude instead of being stuck at "maybe"
 forever. This mirrors the real two-stage title/abstract → full-text flow.
+If the full-text verdict is STILL "maybe", the row stays phase=agreed with an empty
+`resolved_by` (only the note keeps the review record) and remains in
+merge.fulltext_queue.tsv — an unresolved paper is never disguised as resolved.
+The funnel counts initial agreement separately from true disagreement adjudication.
 
 Exit code: 0 = ok; 2 = the merge outputs are missing/malformed (loud, like the plugin).
 """
@@ -113,13 +117,19 @@ def main():
                     "note": (lr.get("note") or "").strip(),
                 }
         if fulltext_override is not None:
+            still_maybe = fulltext_override["final_decision"] == "maybe"
             rows[pid] = {
                 "paper_id": pid,
                 a_dec: dec,
                 b_dec: dec,
                 "final_decision": fulltext_override["final_decision"],
-                "phase": "resolved",
-                "resolved_by": fulltext_override["resolved_by"],
+                # include/exclude settles the provisional maybe (resolved);
+                # still-maybe keeps the initial agreement and is NOT resolved.
+                "phase": "agreed" if still_maybe else "resolved",
+                # `resolved_by` means "who settled the decision": a still-maybe
+                # verdict settles nothing, so leave it empty (review record stays
+                # in the note; the resolutions ledger keeps the reviewer name).
+                "resolved_by": "" if still_maybe else fulltext_override["resolved_by"],
                 "note": fulltext_override["note"],
             }
         else:
@@ -182,9 +192,16 @@ def main():
     # ---- screening-flow funnel counts ----
     n_total = len(rows)
     n_phases = {}
+    fulltext_settled = 0
     n_final = {}
     for r in rows.values():
-        n_phases[r["phase"]] = n_phases.get(r["phase"], 0) + 1
+        # Count initial agreement independently of later adjudication.
+        phase = r["phase"]
+        if r[a_dec] == r[b_dec] == "maybe":
+            phase = "agreed"
+            if r["final_decision"] in {"include", "exclude"}:
+                fulltext_settled += 1
+        n_phases[phase] = n_phases.get(phase, 0) + 1
         fd = r["final_decision"]
         n_final[fd] = n_final.get(fd, 0) + 1
     both = n_phases.get("agreed", 0) + n_phases.get("resolved", 0) + n_phases.get("open", 0)
@@ -195,7 +212,8 @@ def main():
         f.write("============================================\n")
         f.write("papers in union            : %d\n" % n_total)
         f.write("papers screened by both    : %d\n" % both)
-        f.write("  agreed (no discussion)   : %d\n" % n_phases.get("agreed", 0))
+        f.write("  agreed (initial)         : %d\n" % n_phases.get("agreed", 0))
+        f.write("    of which fulltext final: %d\n" % fulltext_settled)
         f.write("  disagreement resolved    : %d\n" % n_phases.get("resolved", 0))
         f.write("  disagreement open        : %d\n" % n_phases.get("open", 0))
         f.write("  single-screened          : %d\n" % n_phases.get("single", 0))

@@ -24,6 +24,9 @@ paper_id	decision	reason
 讨论结束后，把最终决定写进 `resolutions.tsv`（表头：`paper_id` / `final_decision` / `resolved_by` / `note` / `updated_at`）。
 `final_decision` 仍取 `include` / `exclude` / `maybe` 之一；`resolved_by` 写最终拍板者；重跑合并后，
 `merge.disagreements.tsv` 中对应条目会标记为 `resolved` 并带上最终决定。
+对两人初筛都判 `maybe` 的论文：若此处记录 `include`/`exclude`，`final_list.py` 将其标为
+`phase=resolved` 并记 `resolved_by`；若全文复核结论**仍是 `maybe`**，则保持 `phase=agreed`、
+`resolved_by` 留空（复核记录只保留在 `note` 与台账里），并继续留在待全文队列中。
 
 ## 兼容性说明
 

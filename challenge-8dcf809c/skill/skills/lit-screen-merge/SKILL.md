@@ -70,15 +70,18 @@ python3 scripts/final_list.py --out-dir merge-out
   `resolved_by` / `note`；`final_decision ∈ {include, exclude, maybe, tbd}`，
   `phase ∈ {agreed, resolved, open, single}`（`tbd` = 尚待讨论或尚需另一人补筛）。
   两人的原始决定并排列出，便于核对各自贡献。`resolved_by` 仅在 `phase=resolved`
-  时填**拍板者**；`open` 与 `single` 行此项为空（尚无人拍板，`single` 行的
+  时填**拍板者**；`agreed`、`open` 与 `single` 行此项为空（尚无人拍板，`single` 行的
   `note` 已注明唯一筛过者是谁）。注：两人都判 `maybe` 的「一致 maybe」在标题/摘要
-  阶段只是**暂定**；一旦有人在 `resolutions.tsv` 记下全文决定（include/exclude），
-  该行即转为 `phase=resolved` 并采用该决定，不再永远停在 `maybe`。
+  阶段只是**暂定**；若有人在 `resolutions.tsv` 记下全文决定：include/exclude 时该行转为
+  `phase=resolved` 并采用该决定（`resolved_by` 记拍板者）；若全文复核结论**仍是 `maybe`**，
+  该行保持 `phase=agreed`、`resolved_by` 留空（复核记录保留在 `note`，`resolutions.tsv`
+  台账保留复核人），并继续留在 `merge.fulltext_queue.tsv`，不把未决行标成已决议。
 - `merge.fulltext_queue.tsv`：**待全文精读队列**——只列出尚未终局（`maybe`/`tbd`）的论文，
   每行带 `disposition` / `phase` / `next_step`（全文核实后回填 include/exclude；或补筛/再讨论），
   交给下一位成员直接接着做，无需自己从 final_list 里挑。
-- `merge.screenflow.txt`：筛选漏斗计数——总篇数 → 两人都筛 → 一致/分歧(已决议/待讨论)/仅一人筛
-  → 最终 include / exclude / maybe / tbd 各多少，一次看清流程走到哪一步、还剩多少要收口。
+- `merge.screenflow.txt`：筛选漏斗计数——总篇数 → 两人都筛 → 初筛一致（含其中经全文定案子项）/
+  真正分歧(已决议/待讨论)/仅一人筛 → 最终 include / exclude / maybe / tbd 各多少；
+  初筛一致后由全文定案的论文不计入「分歧裁决」，一次看清流程走到哪一步、还剩多少要收口。
 
 ## 讨论后如何收敛、如何交接
 
@@ -95,16 +98,17 @@ python3 scripts/final_list.py --out-dir merge-out
    「每篇一行、带最终决定与双方贡献」的清单，正是交接时最需要的那一份。
 5. 对标题/摘要阶段仍停在 `maybe` 的论文，按 `merge.fulltext_queue.tsv` 逐篇做全文精读：
    把全文结论（include/exclude）写回 `resolutions.tsv`，再重跑 `final_list.py`——这些
-   「一致 maybe」论文会随之 settle 成 include/exclude，`merge.fulltext_queue.tsv` 相应缩到
-   只剩真正未决的条目。
+   「一致 maybe」论文会随之 settle 成 include/exclude 并离开队列；若全文复核后结论**仍是
+   `maybe`**，`final_list.py` 保持其 `phase=agreed`、`resolved_by` 留空并在 `note` 保留复核记录，
+   该论文继续留在 `merge.fulltext_queue.tsv` 等下一轮核实，不会被误记为已决议。
 
 ## 可靠性与核验约定
 
 - **确定性**：同一输入 → 同一输出，脚本幂等；换一份筛选文件，或修订某条理由后重跑，
   结果按 paper_id 稳定对齐，不破坏已有决议。
 - **可核对贡献**：输出列按 `--a-label`/`--b-label` 分开，双方各自的 decision/reason 一目了然，
-  已拍板条目的最终决定由 `resolved_by` 标注拍板者（`open`/`single-screened` 不填，避免把
-  「唯一筛过者」误读成「拍板者」）。
+  已拍板条目的最终决定由 `resolved_by` 标注拍板者（`open`/`single-screened`/初筛一致的
+  未决 `maybe` 不填，避免把「唯一筛过者」或「复核人」误读成「拍板者」）。
 - **失败响亮**：输入缺列、decision 非法或 paper_id 重复会打印具体哪一行哪个字段出错并退出，
   不会静默给出错误结论。
 

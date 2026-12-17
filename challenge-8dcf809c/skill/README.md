@@ -12,7 +12,7 @@
 - `merge.resolutions.tsv` — 讨论后追加写入的决议台账（不含一致条目）
 - `merge.final_list.tsv` — **最终入选清单**（每篇一行 + 最终决定 + 双方贡献，由 `final_list.py` 生成）
 - `merge.fulltext_queue.tsv` — **待全文精读队列**（尚未终局的 maybe/tbd 论文，带 next_step 交给下一位成员）
-- `merge.screenflow.txt` — 筛选漏斗计数（union → 双方都筛 → 一致/分歧/仅一人筛 → 最终 include/exclude/maybe/tbd）
+- `merge.screenflow.txt` — 筛选漏斗计数（union → 双方都筛 → 初筛一致/真正分歧/仅一人筛 → 最终 include/exclude/maybe/tbd；初筛一致后经全文定案的论文单独列为子项，不算分歧裁决）
 
 ## 包内结构
 
