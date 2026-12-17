@@ -173,13 +173,13 @@ def main():
                 da, ra = a[pid]
                 disagree_rows.append([
                     pid, da, ra, "(missing)", "", "single-screened", "",
-                    a_label, "only %s screened; needs a second pass" % a_label,
+                    "", "only %s screened; needs a second pass" % a_label,
                 ])
             else:
                 db, rb = b[pid]
                 disagree_rows.append([
                     pid, "(missing)", "", db, rb, "single-screened", "",
-                    b_label, "only %s screened; needs a second pass" % b_label,
+                    "", "only %s screened; needs a second pass" % b_label,
                 ])
 
     kappa, n_common = cohens_kappa(a, b)
@@ -235,14 +235,16 @@ def main():
         f.write("Cohen's kappa (3-class) : %s\n" % kappa_txt)
         f.write("\n")
         f.write("files written:\n")
-        f.write("  %s  -> %d rows to discuss\n" % (os.path.basename(disc_path), len(disagree_rows)))
+        f.write("  %s  -> %d open conflict(s) to discuss, %d single-screened need a second screen\n"
+                % (os.path.basename(disc_path), n_disagree_open, n_single))
         f.write("  %s -> %d rows agreed (no discussion)\n" % (os.path.basename(agr_path), len(agree_rows)))
         f.write("  %s  -> final-decision ledger\n" % os.path.basename(res_path))
-        f.write("\nnext step: discuss rows in merge.disagreements.tsv, record final decisions\n")
-        f.write("in resolutions.tsv (paper_id / final_decision / resolved_by / note), then re-run.\n")
+        f.write("\nnext step: discuss open conflicts and record decisions in resolutions.tsv\n")
+        f.write("(paper_id / final_decision / resolved_by / note); obtain missing independent\n")
+        f.write("screens for single-screened rows and re-run to reconcile them.\n")
 
-    print("wrote %s (%d rows to discuss, %d agreed, kappa=%s)"
-          % (disc_path, len(disagree_rows), len(agree_rows), kappa_txt))
+    print("wrote %s (%d open conflict(s) to discuss, %d single-screened need a second screen, %d agreed, kappa=%s)"
+          % (disc_path, n_disagree_open, n_single, len(agree_rows), kappa_txt))
 
 
 if __name__ == "__main__":

@@ -48,9 +48,11 @@ python3 scripts/merge_screening.py \
 `--out-dir` 下生成四个文件，都在同一目录里对齐核对：
 
 - `merge.summary.txt`：总篇数、一致纳入/排除/待定、分歧数、一致率、Cohen's kappa，
-  以及下一步该讨论多少条。
-- `merge.disagreements.tsv`：**需要讨论的条目**（两人意见不同，或仅一人筛过）。
-  每行并排两人的 decision 和 reason，`status` 列标 `open`（待讨论）或 `resolved`（已拍板）。
+  以及分开计数的**待讨论 open 分歧**与**待补筛 single-screened**条目数。
+- `merge.disagreements.tsv`：**需要跟进的条目**——两人意见不同的分歧（`status=open` 待讨论 /
+  `status=resolved` 已拍板），以及仅一人筛过、需另一人独立补筛的条目（`status=single-screened`）。
+  每行并排两人的 decision 和 reason；`resolved_by` 只在 `status=resolved` 时填拍板者，
+  `open` 与 `single-screened` 行留空（唯一筛过者写在 `note` 里，不是拍板者）。
 - `merge.agreements.tsv`：两人一致、无需讨论的条目（含双方理由备查）。
 - `merge.resolutions.tsv`：**决议台账（原始追加写入）**——它只逐字回写 `--resolutions`
   输入的那几行（`paper_id` / `final_decision` / `resolved_by` / `note`），**不含两人一致的条目**。
@@ -86,7 +88,8 @@ python3 scripts/final_list.py --out-dir merge-out
    `paper_id`、`final_decision`、`resolved_by`、`note`、`updated_at`）。仅一人筛过的条目
    由另一方补筛后同样走此流程。
 3. 重新运行上面的命令（带上 `--resolutions resolutions.tsv`），`merge.disagreements.tsv`
-   里对应条目的 `status` 会变成 `resolved`，`merge.summary.txt` 会显示还剩多少条 `open`。
+   里对应条目的 `status` 会变成 `resolved`，`merge.summary.txt` 会分开显示还剩多少条
+   `disagreement (open)` 待讨论、多少条 `single-screened` 待补筛。
 4. 运行 `scripts/final_list.py`（见「输出」），把 `merge.final_list.tsv` 作为**最终入选清单**
    交给下一位成员（如全文精读 / 数据提取的人）：它把两人一致的条目与已决议的分歧合成一份
    「每篇一行、带最终决定与双方贡献」的清单，正是交接时最需要的那一份。
@@ -100,7 +103,8 @@ python3 scripts/final_list.py --out-dir merge-out
 - **确定性**：同一输入 → 同一输出，脚本幂等；换一份筛选文件，或修订某条理由后重跑，
   结果按 paper_id 稳定对齐，不破坏已有决议。
 - **可核对贡献**：输出列按 `--a-label`/`--b-label` 分开，双方各自的 decision/reason 一目了然，
-  分歧条目的最终决定由 `resolved_by` 标注拍板者。
+  已拍板条目的最终决定由 `resolved_by` 标注拍板者（`open`/`single-screened` 不填，避免把
+  「唯一筛过者」误读成「拍板者」）。
 - **失败响亮**：输入缺列、decision 非法或 paper_id 重复会打印具体哪一行哪个字段出错并退出，
   不会静默给出错误结论。
 

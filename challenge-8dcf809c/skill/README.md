@@ -6,8 +6,8 @@
 安装后，在本地任务输入框键入 `/` 选择 **lit-screen-merge** 技能，提供两位研究者的筛选结果
 文件（每份 TSV：`paper_id` / `decision` / `reason`），插件合并两份结果并输出：
 
-- `merge.summary.txt` — 一致率、Cohen's kappa、待讨论条目数
-- `merge.disagreements.tsv` — 只需讨论的意见分歧条目（并排双方理由）
+- `merge.summary.txt` — 一致率、Cohen's kappa、待讨论 open 分歧数与待补筛 single-screened 数
+- `merge.disagreements.tsv` — 需跟进条目：open/resolved 分歧与仅一人筛过待补筛（并排双方理由）
 - `merge.agreements.tsv` — 一致的条目
 - `merge.resolutions.tsv` — 讨论后追加写入的决议台账（不含一致条目）
 - `merge.final_list.tsv` — **最终入选清单**（每篇一行 + 最终决定 + 双方贡献，由 `final_list.py` 生成）
