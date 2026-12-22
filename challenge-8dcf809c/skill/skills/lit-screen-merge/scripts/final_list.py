@@ -89,9 +89,15 @@ def main():
 
     # ---- resolutions ledger by paper_id ----
     led = {}
-    for r in res:
+    positions = {}
+    for pos, r in enumerate(res, 1):
         pid = (r.get("paper_id") or "").strip()
         if pid:
+            if pid in led:
+                if led[pid] != r:
+                    fail(f"resolutions: {pid} 第 {positions[pid]}、{pos} 条数据冲突。保留原表，在副本确认唯一裁决后重跑。")
+                continue
+            positions[pid] = pos
             led[pid] = r
 
     # ---- rows: pid -> final decision + phase + both decisions + resolver ----

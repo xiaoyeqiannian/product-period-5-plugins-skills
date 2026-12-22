@@ -78,16 +78,23 @@ def load_resolutions(path):
         norm = {c.strip().lower(): c for c in reader.fieldnames}
         if "paper_id" not in norm:
             fail("resolutions: missing column paper_id")
-        for row in reader:
+        positions = {}
+        for pos, row in enumerate(reader, 1):
             pid = (row.get(norm["paper_id"]) or "").strip()
             if not pid:
                 continue
-            rows[pid] = {
+            decision = {
                 "final_decision": (row.get(norm.get("final_decision", "final_decision")) or "").strip(),
                 "resolved_by": (row.get(norm.get("resolved_by", "resolved_by")) or "").strip(),
                 "note": (row.get(norm.get("note", "note")) or "").strip(),
                 "updated_at": (row.get(norm.get("updated_at", "updated_at")) or "").strip(),
             }
+            if pid in rows:
+                if rows[pid] != decision:
+                    fail(f"resolutions: {pid} 第 {positions[pid]}、{pos} 条数据冲突。保留原表，在副本确认唯一裁决后重跑。")
+                continue
+            positions[pid] = pos
+            rows[pid] = decision
     return rows
 
 
